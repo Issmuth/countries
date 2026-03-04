@@ -33,16 +33,16 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> pages = const [
-    HomePage(),
-    FavoritesPage(),
-  ];
+  final List<Widget> pages = const [HomePage(), FavoritesPage()];
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: isDark ? Colors.black : Colors.white,
+        foregroundColor: isDark ? Colors.white : Colors.black,
+        elevation: 0,
         title: const Text(
           "Countries",
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -62,18 +62,21 @@ class _MainScreenState extends State<MainScreen> {
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
             label: "Home",
-            selectedIcon: Icon(Icons.home,
-                color: isDark ? Colors.white : Colors.black),
+            selectedIcon: Icon(
+              Icons.home,
+              color: isDark ? Colors.white : Colors.black,
+            ),
           ),
           NavigationDestination(
             icon: const Icon(Icons.favorite_outline),
             label: "Favorites",
-            selectedIcon: Icon(Icons.favorite,
-                color: isDark ? Colors.white : Colors.black),
+            selectedIcon: Icon(
+              Icons.favorite,
+              color: isDark ? Colors.white : Colors.black,
+            ),
           ),
         ],
       ),
     );
   }
 }
-
