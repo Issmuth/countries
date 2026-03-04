@@ -5,18 +5,25 @@ class CountrySummary extends Equatable {
   final String flagUrl;
   final int population;
   final String cca2;
-  final String? capital;
 
   const CountrySummary({
     required this.name,
     required this.flagUrl,
     required this.population,
     required this.cca2,
-    this.capital,
   });
 
+  factory CountrySummary.fromJson(Map<String, dynamic> json) {
+    return CountrySummary(
+      name: json['name']['common'] ?? '',
+      flagUrl: json['flags']['png'] ?? '',
+      population: json['population'] ?? 0,
+      cca2: json['cca2'] ?? '',
+    );
+  }
+
   @override
-  List<Object?> get props => [name, flagUrl, population, cca2, capital];
+  List<Object?> get props => [name, flagUrl, population, cca2];
 }
 
 class CountryDetails extends Equatable {

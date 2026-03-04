@@ -1,41 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:countries/models.dart';
 
-List<CountrySummary> favorites = const [
-  CountrySummary(
+List<CountryDetails> favorites = const [
+  CountryDetails(
     name: "France",
     flagUrl: "https://flagcdn.com/w320/fr.png",
     population: 67400000,
-    cca2: "FR",
-    capital: "Paris",
+    capital: ["Paris"],
+    region: "Europe",
+    subregion: "Western Europe",
+    area: 551695.0,
+    timezones: ["UTC+01:00"],
   ),
-  CountrySummary(
+  CountryDetails(
     name: "Japan",
     flagUrl: "https://flagcdn.com/w320/jp.png",
     population: 126500000,
-    cca2: "JP",
-    capital: "Tokyo",
+    capital: ["Tokyo"],
+    region: "Asia",
+    subregion: "Eastern Asia",
+    area: 377975.0,
+    timezones: ["UTC+09:00"],
   ),
-  CountrySummary(
+  CountryDetails(
     name: "Germany",
     flagUrl: "https://flagcdn.com/w320/de.png",
     population: 83200000,
-    cca2: "DE",
-    capital: "Berlin",
+    capital: ["Berlin"],
+    region: "Europe",
+    subregion: "Western Europe",
+    area: 357114.0,
+    timezones: ["UTC+01:00"],
   ),
-  CountrySummary(
+  CountryDetails(
     name: "Italy",
     flagUrl: "https://flagcdn.com/w320/it.png",
     population: 60500000,
-    cca2: "IT",
-    capital: "Rome",
+    capital: ["Rome"],
+    region: "Europe",
+    subregion: "Southern Europe",
+    area: 301338.0,
+    timezones: ["UTC+01:00"],
   ),
-  CountrySummary(
+  CountryDetails(
     name: "Spain",
     flagUrl: "https://flagcdn.com/w320/es.png",
     population: 47100000,
-    cca2: "ES",
-    capital: "Madrid",
+    capital: ["Madrid"],
+    region: "Europe",
+    subregion: "Southern Europe",
+    area: 505990.0,
+    timezones: ["UTC+01:00"],
   ),
 ];
 
@@ -87,7 +102,7 @@ class FavoritesPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Capital: ${country.capital}",
+                      "Capital: ${country.capital.isNotEmpty ? country.capital.first : 'N/A'}",
                       style: TextStyle(
                         color: isDark ? Colors.grey[400] : Colors.grey,
                         fontSize: 14,
