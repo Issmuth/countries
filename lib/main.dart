@@ -43,6 +43,7 @@ class _MainScreenState extends State<MainScreen> {
         backgroundColor: isDark ? Colors.black : Colors.white,
         foregroundColor: isDark ? Colors.white : Colors.black,
         elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text(
           "Countries",
           style: TextStyle(fontWeight: FontWeight.bold),
