@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:countries/theme.dart';
+import 'package:countries/home.dart';
+import 'package:countries/favorites.dart';
 
 void main() {
   runApp(const MyApp());
@@ -21,8 +23,20 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+
+  final List<Widget> pages = const [
+    HomePage(),
+    FavoritesPage(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +49,15 @@ class MainScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
+      body: pages[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         indicatorColor: Colors.transparent,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
@@ -46,7 +67,7 @@ class MainScreen extends StatelessWidget {
           ),
           NavigationDestination(
             icon: const Icon(Icons.favorite_outline),
-            label: "Favorite",
+            label: "Favorites",
             selectedIcon: Icon(Icons.favorite,
                 color: isDark ? Colors.white : Colors.black),
           ),
@@ -55,3 +76,4 @@ class MainScreen extends StatelessWidget {
     );
   }
 }
+
