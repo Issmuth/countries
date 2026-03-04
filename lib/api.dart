@@ -31,13 +31,13 @@ class CountriesApi {
     }
   }
 
-  Future<CountrySummary> getCountryByCode(String code) async {
-    final String url = '$_baseUrl/alpha/$code?fields=name,flags,population,cca2';
+  Future<CountryDetails> getCountryByCode(String code) async {
+    final String url = '$_baseUrl/alpha/$code?fields=name,flags,population,capital,region,subregion,area,timezones';
     final response = await http.get(Uri.parse(url));
 
     if (response.statusCode == 200) {
       final dynamic data = json.decode(response.body);
-      return CountrySummary.fromJson(data);
+      return CountryDetails.fromJson(data);
     } else {
       throw Exception('Failed to load country details');
     }

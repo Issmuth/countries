@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:countries/models.dart';
 import 'package:countries/utils.dart';
 import 'package:countries/api.dart';
+import 'package:countries/country_details.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -118,10 +119,24 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemBuilder: (context, index) {
                     final country = _filteredCountries[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Row(
-                        children: [
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CountryDetailsPage(
+                                title: country.name,
+                                countryCode: country.cca2,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16.0),
+                          child: Row(
+                            children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.network(
@@ -170,11 +185,12 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  ),
+                );
+                },
         ),
-      ],
+    )],
     );
   }
 }

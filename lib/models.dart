@@ -47,6 +47,23 @@ class CountryDetails extends Equatable {
     required this.timezones,
   });
 
+  factory CountryDetails.fromJson(Map<String, dynamic> json) {
+    return CountryDetails(
+      name: json['name']['common'] ?? '',
+      flagUrl: json['flags']['png'] ?? '',
+      population: json['population'] ?? 0,
+      capital: json['capital'] != null
+          ? List<String>.from(json['capital'])
+          : [],
+      region: json['region'] ?? '',
+      subregion: json['subregion'] ?? '',
+      area: (json['area'] ?? 0).toDouble(),
+      timezones: json['timezones'] != null
+          ? List<String>.from(json['timezones'])
+          : [],
+    );
+  }
+
   @override
   List<Object?> get props => [
         name,
