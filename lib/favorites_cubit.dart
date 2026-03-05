@@ -6,13 +6,29 @@ import 'package:countries/models.dart';
 
 class FavoritesState extends Equatable {
   final List<CountryDetails> favorites;
+  final Set<String> pendingFavoriteCodes;
 
-  const FavoritesState({required this.favorites});
+  const FavoritesState({
+    required this.favorites,
+    required this.pendingFavoriteCodes,
+  });
 
-  const FavoritesState.initial() : favorites = const [];
+  const FavoritesState.initial()
+      : favorites = const [],
+        pendingFavoriteCodes = const <String>{};
+
+  FavoritesState copyWith({
+    List<CountryDetails>? favorites,
+    Set<String>? pendingFavoriteCodes,
+  }) {
+    return FavoritesState(
+      favorites: favorites ?? this.favorites,
+      pendingFavoriteCodes: pendingFavoriteCodes ?? this.pendingFavoriteCodes,
+    );
+  }
 
   @override
-  List<Object?> get props => [favorites];
+  List<Object?> get props => [favorites, pendingFavoriteCodes];
 }
 
 class FavoritesCubit extends Cubit<FavoritesState> {
@@ -26,7 +42,12 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   Future<void> loadFavorites() async {
     final favorites = _storage.loadFavorites();
-    emit(FavoritesState(favorites: favorites));
+    emit(
+      FavoritesState(
+        favorites: favorites,
+        pendingFavoriteCodes: const <String>{},
+      ),
+    );
   }
 
   bool isFavorite(String cca2) {
@@ -39,16 +60,43 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       return;
     }
 
-    final details = await _api.getCountryByCode(country.cca2);
-    final updated = [...state.favorites, details];
-    emit(FavoritesState(favorites: updated));
-    await _storage.saveFavorites(updated);
+    if (state.pendingFavoriteCodes.contains(country.cca2)) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        pendingFavoriteCodes: {...state.pendingFavoriteCodes, country.cca2},
+      ),
+    );
+
+    try {
+      final details = await _api.getCountryByCode(country.cca2);
+      final updated = [...state.favorites, details];
+      final pending = {...state.pendingFavoriteCodes}..remove(country.cca2);
+      emit(
+        state.copyWith(
+          favorites: updated,
+          pendingFavoriteCodes: pending,
+        ),
+      );
+      await _storage.saveFavorites(updated);
+    } catch (_) {
+      final pending = {...state.pendingFavoriteCodes}..remove(country.cca2);
+      emit(state.copyWith(pendingFavoriteCodes: pending));
+    }
   }
 
   Future<void> removeFavorite(String cca2) async {
     final updated =
         state.favorites.where((country) => country.cca2 != cca2).toList();
-    emit(FavoritesState(favorites: updated));
+    final pending = {...state.pendingFavoriteCodes}..remove(cca2);
+    emit(
+      state.copyWith(
+        favorites: updated,
+        pendingFavoriteCodes: pending,
+      ),
+    );
     await _storage.saveFavorites(updated);
   }
 }
