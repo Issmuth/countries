@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:countries/api.dart';
@@ -22,6 +24,8 @@ class _HomePageState extends State<HomePage> {
   bool _isLoading = true;
   String? _errorMessage;
   final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  int _searchRequestId = 0;
 
   @override
   void initState() {
@@ -31,6 +35,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -38,11 +43,16 @@ class _HomePageState extends State<HomePage> {
   Future<void> _fetchCountries({bool forceRefresh = false}) async {
     if (!forceRefresh && _cachedCountries != null) {
       _countries = _cachedCountries!;
-      _filterCountries(_searchController.text);
       setState(() {
+        _filteredCountries = _countries;
         _isLoading = false;
         _errorMessage = null;
       });
+
+      final query = _searchController.text.trim();
+      if (query.isNotEmpty) {
+        await _searchCountriesByName(query);
+      }
       return;
     }
 
@@ -56,21 +66,19 @@ class _HomePageState extends State<HomePage> {
     try {
       final countries = await CountriesApi().getAllCountries();
       if (!mounted) return;
+
+      final query = _searchController.text.trim();
       setState(() {
         _cachedCountries = countries;
         _countries = countries;
-        _filteredCountries = _searchController.text.isEmpty
-            ? countries
-            : countries
-                .where(
-                  (country) => country.name
-                      .toLowerCase()
-                      .contains(_searchController.text.toLowerCase()),
-                )
-                .toList();
+        _filteredCountries = query.isEmpty ? countries : _filteredCountries;
         _isLoading = false;
         _errorMessage = null;
       });
+
+      if (query.isNotEmpty) {
+        await _searchCountriesByName(query);
+      }
     } catch (_) {
       if (!mounted) return;
       if (_countries.isNotEmpty) {
@@ -90,20 +98,36 @@ class _HomePageState extends State<HomePage> {
     await _fetchCountries(forceRefresh: true);
   }
 
-  void _filterCountries(String query) {
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _searchCountriesByName(query.trim());
+    });
+  }
+
+  Future<void> _searchCountriesByName(String query) async {
+    final currentRequestId = ++_searchRequestId;
+
     if (query.isEmpty) {
-      setState(() => _filteredCountries = _countries);
+      if (!mounted || currentRequestId != _searchRequestId) return;
+      setState(() {
+        _filteredCountries = _countries;
+      });
       return;
     }
 
-    setState(() {
-      _filteredCountries = _countries
-          .where(
-            (country) =>
-                country.name.toLowerCase().contains(query.toLowerCase()),
-          )
-          .toList();
-    });
+    try {
+      final results = await CountriesApi().getCountryByName(query);
+      if (!mounted || currentRequestId != _searchRequestId) return;
+      setState(() {
+        _filteredCountries = results;
+      });
+    } catch (_) {
+      if (!mounted || currentRequestId != _searchRequestId) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Search failed. Please try again.')),
+      );
+    }
   }
 
   @override
@@ -127,7 +151,7 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.all(16),
           child: TextField(
             controller: _searchController,
-            onChanged: _filterCountries,
+            onChanged: _onSearchChanged,
             decoration: InputDecoration(
               hintText: 'Search for a country',
               prefixIcon: const Icon(Icons.search),
