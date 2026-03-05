@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:countries/api.dart';
-import 'package:countries/app_error_state.dart';
-import 'package:countries/country_details.dart';
-import 'package:countries/favorites_cubit.dart';
-import 'package:countries/models.dart';
-import 'package:countries/utils.dart';
+import 'package:countries/services/api.dart';
+import 'package:countries/widgets/app_error_state.dart';
+import 'package:countries/screens/country_details.dart';
+import 'package:countries/state/favorites_cubit.dart';
+import 'package:countries/models/models.dart';
+import 'package:countries/utils/utils.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

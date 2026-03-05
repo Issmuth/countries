@@ -1,5 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:countries/models.dart';
+import 'package:countries/models/models.dart';
 
 class FavoritesStorage {
   static const String boxName = 'favorites_box';

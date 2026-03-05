@@ -1,6 +1,7 @@
-import 'package:countries/api.dart';
-import 'package:countries/app_error_state.dart';
-import 'package:countries/models.dart';
+import 'package:countries/services/api.dart';
+import 'package:countries/utils/utils.dart';
+import 'package:countries/widgets/app_error_state.dart';
+import 'package:countries/models/models.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
@@ -52,23 +53,6 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
           _isLoading = false;
         });
       }
-    }
-  }
-
-  String _formatArea(double area) {
-    // Format area with commas
-    final formatted = area.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
-    return "$formatted sq km";
-  }
-
-  String _formatPopulationFull(int population) {
-    if (population >= 1000000000) {
-      return "${(population / 1000000000).toStringAsFixed(2)} billion";
-    } else if (population >= 1000000) {
-      return "${(population / 1000000).toStringAsFixed(2)} million";
-    } else {
-      // formatted with commas
-      return population.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
     }
   }
 
@@ -135,9 +119,9 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 24),
-                                _buildStatisticRow("Area", _formatArea(_countryDetails!.area), isDark),
+                                _buildStatisticRow("Area", formatArea(_countryDetails!.area), isDark),
                                 const SizedBox(height: 16),
-                                _buildStatisticRow("Population", _formatPopulationFull(_countryDetails!.population), isDark),
+                                _buildStatisticRow("Population", formatPopulationFull(_countryDetails!.population), isDark),
                                 const SizedBox(height: 16),
                                 _buildStatisticRow("Region", _countryDetails!.region, isDark),
                                 const SizedBox(height: 16),

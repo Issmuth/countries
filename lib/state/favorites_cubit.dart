@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:countries/api.dart';
-import 'package:countries/favorites_storage.dart';
-import 'package:countries/models.dart';
+import 'package:countries/services/api.dart';
+import 'package:countries/services/favorites_storage.dart';
+import 'package:countries/models/models.dart';
 
 class FavoritesState extends Equatable {
   final List<CountryDetails> favorites;

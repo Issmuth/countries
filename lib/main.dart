@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:countries/api.dart';
-import 'package:countries/favorites_cubit.dart';
-import 'package:countries/favorites_storage.dart';
-import 'package:countries/theme.dart';
-import 'package:countries/home.dart';
-import 'package:countries/favorites.dart';
+import 'package:countries/services/api.dart';
+import 'package:countries/state/favorites_cubit.dart';
+import 'package:countries/services/favorites_storage.dart';
+import 'package:countries/utils/theme.dart';
+import 'package:countries/screens/home.dart';
+import 'package:countries/screens/favorites.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

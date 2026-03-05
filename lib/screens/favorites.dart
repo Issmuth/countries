@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:typed_data';
-import 'package:countries/app_empty_state.dart';
-import 'package:countries/app_error_state.dart';
-import 'package:countries/country_details.dart';
-import 'package:countries/favorites_cubit.dart';
+import 'package:countries/widgets/app_empty_state.dart';
+import 'package:countries/widgets/app_error_state.dart';
+import 'package:countries/screens/country_details.dart';
+import 'package:countries/state/favorites_cubit.dart';
 
 class FavoritesPage extends StatelessWidget {
   const FavoritesPage({super.key});

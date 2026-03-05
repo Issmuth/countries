@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:countries/models.dart';
+import 'package:countries/models/models.dart';
 
 class CountriesApi {
   static const String _baseUrl = 'https://restcountries.com/v3.1';
