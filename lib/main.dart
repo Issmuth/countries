@@ -22,29 +22,53 @@ Future<void> main() async {
   runApp(MyApp(favoritesCubit: favoritesCubit));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final FavoritesCubit favoritesCubit;
 
   const MyApp({super.key, required this.favoritesCubit});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  ThemeMode _themeMode = ThemeMode.system;
+
+  void _toggleTheme() {
+    setState(() {
+      if (_themeMode == ThemeMode.dark) {
+        _themeMode = ThemeMode.light;
+      } else if (_themeMode == ThemeMode.light) {
+        _themeMode = ThemeMode.dark;
+      } else {
+        final systemBrightness =
+            WidgetsBinding.instance.platformDispatcher.platformBrightness;
+        _themeMode =
+            systemBrightness == Brightness.dark ? ThemeMode.light : ThemeMode.dark;
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: favoritesCubit,
+      value: widget.favoritesCubit,
       child: MaterialApp(
         title: 'Countries',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        home: const MainScreen(),
+        themeMode: _themeMode,
+        home: MainScreen(onToggleTheme: _toggleTheme),
       ),
     );
   }
 }
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  final VoidCallback onToggleTheme;
+
+  const MainScreen({super.key, required this.onToggleTheme});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -69,6 +93,14 @@ class _MainScreenState extends State<MainScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: widget.onToggleTheme,
+            icon: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            ),
+          ),
+        ],
       ),
       body: IndexedStack(
         index: _selectedIndex,
