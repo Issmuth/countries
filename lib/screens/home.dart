@@ -8,6 +8,7 @@ import 'package:countries/screens/country_details.dart';
 import 'package:countries/state/favorites_cubit.dart';
 import 'package:countries/models/models.dart';
 import 'package:countries/utils/utils.dart';
+import 'package:countries/widgets/shimmer_loading.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -130,12 +131,62 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Widget _buildShimmerLoading(bool isDark) {
+    return ListView.builder(
+      itemCount: 10,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Row(
+            children: [
+              const ShimmerBox(width: 60, height: 40),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    ShimmerBox(width: 120, height: 16),
+                    SizedBox(height: 8),
+                    ShimmerBox(width: 80, height: 12),
+                  ],
+                ),
+              ),
+              const ShimmerBox(width: 24, height: 24, borderRadius: 12),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              enabled: false,
+              decoration: InputDecoration(
+                hintText: 'Search for a country',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: isDark ? Colors.grey[800] : Colors.grey[100],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              ),
+            ),
+          ),
+          Expanded(child: _buildShimmerLoading(isDark)),
+        ],
+      );
     }
 
     if (_errorMessage != null) {

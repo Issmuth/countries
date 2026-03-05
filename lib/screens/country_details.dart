@@ -1,6 +1,7 @@
 import 'package:countries/services/api.dart';
 import 'package:countries/utils/utils.dart';
 import 'package:countries/widgets/app_error_state.dart';
+import 'package:countries/widgets/shimmer_loading.dart';
 import 'package:countries/models/models.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -71,7 +72,7 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
         // Make sure back button is visible and works automatically
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? _buildShimmerLoading()
           : _errorMessage != null
               ? AppErrorState(
                   message: _errorMessage!,
@@ -181,6 +182,55 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
             fontWeight: FontWeight.w500,
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildShimmerLoading() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ShimmerBox(width: double.infinity, height: 250, borderRadius: 0),
+          Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ShimmerBox(width: 150, height: 24),
+                const SizedBox(height: 24),
+                _buildShimmerRow(),
+                const SizedBox(height: 16),
+                _buildShimmerRow(),
+                const SizedBox(height: 16),
+                _buildShimmerRow(),
+                const SizedBox(height: 16),
+                _buildShimmerRow(),
+                const SizedBox(height: 48),
+                const ShimmerBox(width: 120, height: 24),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 12.0,
+                  runSpacing: 12.0,
+                  children: List.generate(
+                    3,
+                    (_) => const ShimmerBox(width: 80, height: 40),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShimmerRow() {
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        ShimmerBox(width: 80, height: 16),
+        ShimmerBox(width: 100, height: 16),
       ],
     );
   }
