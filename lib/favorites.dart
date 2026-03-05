@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:countries/app_empty_state.dart';
+import 'package:countries/app_error_state.dart';
 import 'package:countries/country_details.dart';
 import 'package:countries/favorites_cubit.dart';
 
@@ -12,8 +14,18 @@ class FavoritesPage extends StatelessWidget {
 
     return BlocBuilder<FavoritesCubit, FavoritesState>(
       builder: (context, state) {
+        if (state.errorMessage != null && state.favorites.isEmpty) {
+          return AppErrorState(
+            message: state.errorMessage!,
+            onRetry: () => context.read<FavoritesCubit>().loadFavorites(),
+          );
+        }
+
         if (state.favorites.isEmpty) {
-          return const Center(child: Text('No favorites yet'));
+          return const AppEmptyState(
+            icon: Icons.favorite_border_rounded,
+            message: 'No favorites yet',
+          );
         }
 
         return ListView.builder(

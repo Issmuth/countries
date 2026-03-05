@@ -7,28 +7,34 @@ import 'package:countries/models.dart';
 class FavoritesState extends Equatable {
   final List<CountryDetails> favorites;
   final Set<String> pendingFavoriteCodes;
+  final String? errorMessage;
 
   const FavoritesState({
     required this.favorites,
     required this.pendingFavoriteCodes,
+    required this.errorMessage,
   });
 
   const FavoritesState.initial()
       : favorites = const [],
-        pendingFavoriteCodes = const <String>{};
+        pendingFavoriteCodes = const <String>{},
+        errorMessage = null;
 
   FavoritesState copyWith({
     List<CountryDetails>? favorites,
     Set<String>? pendingFavoriteCodes,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return FavoritesState(
       favorites: favorites ?? this.favorites,
       pendingFavoriteCodes: pendingFavoriteCodes ?? this.pendingFavoriteCodes,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
-  List<Object?> get props => [favorites, pendingFavoriteCodes];
+  List<Object?> get props => [favorites, pendingFavoriteCodes, errorMessage];
 }
 
 class FavoritesCubit extends Cubit<FavoritesState> {
@@ -41,13 +47,22 @@ class FavoritesCubit extends Cubit<FavoritesState> {
         super(const FavoritesState.initial());
 
   Future<void> loadFavorites() async {
-    final favorites = _storage.loadFavorites();
-    emit(
-      FavoritesState(
-        favorites: favorites,
-        pendingFavoriteCodes: const <String>{},
-      ),
-    );
+    try {
+      final favorites = _storage.loadFavorites();
+      emit(
+        FavoritesState(
+          favorites: favorites,
+          pendingFavoriteCodes: const <String>{},
+          errorMessage: null,
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Failed to load favorites. Please try again.',
+        ),
+      );
+    }
   }
 
   bool isFavorite(String cca2) {
@@ -67,6 +82,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     emit(
       state.copyWith(
         pendingFavoriteCodes: {...state.pendingFavoriteCodes, country.cca2},
+        clearError: true,
       ),
     );
 
@@ -78,12 +94,18 @@ class FavoritesCubit extends Cubit<FavoritesState> {
         state.copyWith(
           favorites: updated,
           pendingFavoriteCodes: pending,
+          clearError: true,
         ),
       );
       await _storage.saveFavorites(updated);
     } catch (_) {
       final pending = {...state.pendingFavoriteCodes}..remove(country.cca2);
-      emit(state.copyWith(pendingFavoriteCodes: pending));
+      emit(
+        state.copyWith(
+          pendingFavoriteCodes: pending,
+          errorMessage: 'Could not update favorites. Please try again.',
+        ),
+      );
     }
   }
 
@@ -91,12 +113,21 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     final updated =
         state.favorites.where((country) => country.cca2 != cca2).toList();
     final pending = {...state.pendingFavoriteCodes}..remove(cca2);
-    emit(
-      state.copyWith(
-        favorites: updated,
-        pendingFavoriteCodes: pending,
-      ),
-    );
-    await _storage.saveFavorites(updated);
+    try {
+      emit(
+        state.copyWith(
+          favorites: updated,
+          pendingFavoriteCodes: pending,
+          clearError: true,
+        ),
+      );
+      await _storage.saveFavorites(updated);
+    } catch (_) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Could not update favorites. Please try again.',
+        ),
+      );
+    }
   }
 }

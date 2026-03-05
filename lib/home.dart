@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:countries/api.dart';
+import 'package:countries/app_error_state.dart';
 import 'package:countries/country_details.dart';
 import 'package:countries/favorites_cubit.dart';
 import 'package:countries/models.dart';
@@ -114,18 +115,9 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (_errorMessage != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => _fetchCountries(forceRefresh: true),
-              child: const Text('Retry'),
-            ),
-          ],
-        ),
+      return AppErrorState(
+        message: _errorMessage!,
+        onRetry: () => _fetchCountries(forceRefresh: true),
       );
     }
 

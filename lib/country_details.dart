@@ -1,4 +1,5 @@
 import 'package:countries/api.dart';
+import 'package:countries/app_error_state.dart';
 import 'package:countries/models.dart';
 import 'package:flutter/material.dart';
 
@@ -87,18 +88,9 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_errorMessage!),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: _fetchCountryDetails,
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
+              ? AppErrorState(
+                  message: _errorMessage!,
+                  onRetry: _fetchCountryDetails,
                 )
               : _countryDetails == null
                   ? const Center(child: Text("No data available"))
