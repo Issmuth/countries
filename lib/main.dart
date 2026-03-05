@@ -10,9 +10,11 @@ import 'package:countries/screens/favorites.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
   await Hive.initFlutter();
   await Hive.openBox<dynamic>(FavoritesStorage.boxName);
 
+  // Pre-load persisted favorites into memory before first frame renders
   final favoritesCubit = FavoritesCubit(
     storage: FavoritesStorage(),
     api: CountriesApi(),

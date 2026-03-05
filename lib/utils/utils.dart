@@ -11,7 +11,6 @@ String formatPopulation(int population) {
 }
 
 String formatArea(double area) {
-  // Format area with commas
   final formatted = area.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
   return "$formatted sq km";
 }
@@ -22,7 +21,6 @@ String formatPopulationFull(int population) {
   } else if (population >= 1000000) {
     return "${(population / 1000000).toStringAsFixed(2)} million";
   } else {
-    // formatted with commas
     return population.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
   }
 }

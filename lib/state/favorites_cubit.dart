@@ -80,6 +80,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       return;
     }
 
+    // Optimistically update the UI to instantly show a loading/pending state
     emit(
       state.copyWith(
         pendingFavoriteCodes: {...state.pendingFavoriteCodes, country.cca2},
@@ -90,6 +91,8 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     try {
       var details = await _api.getCountryByCode(country.cca2);
 
+      // Manually fetch and convert the remote image into a byte array
+      // so it can be cached offline inside Hive along with the JSON data
       try {
         final imageResponse = await http.get(Uri.parse(details.flagUrl));
         if (imageResponse.statusCode == 200) {

@@ -25,7 +25,11 @@ class _HomePageState extends State<HomePage> {
   bool _isLoading = true;
   String? _errorMessage;
   final TextEditingController _searchController = TextEditingController();
+  
+  // Delays API calls while user is actively typing to prevent spamming the endpoint.
   Timer? _searchDebounce;
+  
+  // Tracks the ID of the latest search to prevent race conditions (stale data overwriting new).
   int _searchRequestId = 0;
 
   @override

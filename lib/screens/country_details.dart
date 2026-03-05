@@ -30,6 +30,7 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
   @override
   void initState() {
     super.initState();
+    // If detailed info was passed locally (e.g. from offline favorites), skip the API call.
     if (widget.initialDetails != null) {
       _countryDetails = widget.initialDetails;
       _isLoading = false;
@@ -69,7 +70,6 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        // Make sure back button is visible and works automatically
       ),
       body: _isLoading
           ? _buildShimmerLoading()
@@ -127,7 +127,7 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
                                 _buildStatisticRow("Region", _countryDetails!.region, isDark),
                                 const SizedBox(height: 16),
                                 _buildStatisticRow("Sub Region", _countryDetails!.subregion, isDark),
-                                const SizedBox(height: 48), // Spacing before Timezone
+                                const SizedBox(height: 48),
                                 const Text(
                                   "Timezone",
                                   style: TextStyle(
