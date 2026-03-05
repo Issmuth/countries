@@ -1,6 +1,7 @@
 import 'package:countries/api.dart';
 import 'package:countries/app_error_state.dart';
 import 'package:countries/models.dart';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 class CountryDetailsPage extends StatefulWidget {
@@ -101,16 +102,25 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
                           SizedBox(
                             width: double.infinity,
                             height: 250,
-                            child: Image.network(
-                              _countryDetails!.flagUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  color: Colors.grey,
-                                  child: const Icon(Icons.error, size: 50),
-                                );
-                              },
-                            ),
+                            child: _countryDetails!.cachedFlagBytes != null
+                                ? Image.memory(
+                                    Uint8List.fromList(
+                                      _countryDetails!.cachedFlagBytes!,
+                                    ),
+                                    fit: BoxFit.cover,
+                                  )
+                                : Image.network(
+                                    _countryDetails!.flagUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (context, error, stackTrace) {
+                                      return Container(
+                                        color: Colors.grey,
+                                        child:
+                                            const Icon(Icons.error, size: 50),
+                                      );
+                                    },
+                                  ),
                           ),
                           Padding(
                             padding: const EdgeInsets.all(24.0),

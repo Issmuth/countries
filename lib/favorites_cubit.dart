@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
 import 'package:countries/api.dart';
 import 'package:countries/favorites_storage.dart';
 import 'package:countries/models.dart';
@@ -87,7 +88,15 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     );
 
     try {
-      final details = await _api.getCountryByCode(country.cca2);
+      var details = await _api.getCountryByCode(country.cca2);
+
+      try {
+        final imageResponse = await http.get(Uri.parse(details.flagUrl));
+        if (imageResponse.statusCode == 200) {
+          details = details.copyWith(cachedFlagBytes: imageResponse.bodyBytes);
+        }
+      } catch (_) {}
+
       final updated = [...state.favorites, details];
       final pending = {...state.pendingFavoriteCodes}..remove(country.cca2);
       emit(

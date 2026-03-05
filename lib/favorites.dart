@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:typed_data';
 import 'package:countries/app_empty_state.dart';
 import 'package:countries/app_error_state.dart';
 import 'package:countries/country_details.dart';
@@ -54,18 +55,25 @@ class FavoritesPage extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          country.flagUrl,
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            width: 60,
-                            height: 60,
-                            color: Colors.grey,
-                            child: const Icon(Icons.error, size: 20),
-                          ),
-                        ),
+                        child: country.cachedFlagBytes != null
+                            ? Image.memory(
+                                Uint8List.fromList(country.cachedFlagBytes!),
+                                width: 60,
+                                height: 60,
+                                fit: BoxFit.cover,
+                              )
+                            : Image.network(
+                                country.flagUrl,
+                                width: 60,
+                                height: 60,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: 60,
+                                  height: 60,
+                                  color: Colors.grey,
+                                  child: const Icon(Icons.error, size: 20),
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
