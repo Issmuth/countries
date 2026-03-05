@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 class CountryDetailsPage extends StatefulWidget {
   final String title;
   final String countryCode;
+  final CountryDetails? initialDetails;
 
   const CountryDetailsPage({
     super.key,
     required this.title,
     required this.countryCode,
+    this.initialDetails,
   });
 
   @override
@@ -24,6 +26,11 @@ class _CountryDetailsPageState extends State<CountryDetailsPage> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialDetails != null) {
+      _countryDetails = widget.initialDetails;
+      _isLoading = false;
+      return;
+    }
     _fetchCountryDetails();
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:countries/country_details.dart';
 import 'package:countries/favorites_cubit.dart';
 
 class FavoritesPage extends StatelessWidget {
@@ -20,57 +21,76 @@ class FavoritesPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           itemBuilder: (context, index) {
             final country = state.favorites[index];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      country.flagUrl,
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 60,
-                        height: 60,
-                        color: Colors.grey,
-                        child: const Icon(Icons.error, size: 20),
+            return Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CountryDetailsPage(
+                        title: country.name,
+                        countryCode: country.cca2,
+                        initialDetails: country,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          country.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          country.flagUrl,
+                          width: 60,
+                          height: 60,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 60,
+                            height: 60,
+                            color: Colors.grey,
+                            child: const Icon(Icons.error, size: 20),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Capital: ${country.capital.isNotEmpty ? country.capital.first : 'N/A'}',
-                          style: TextStyle(
-                            color: isDark ? Colors.grey[400] : Colors.grey,
-                            fontSize: 14,
-                          ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              country.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Capital: ${country.capital.isNotEmpty ? country.capital.first : 'N/A'}',
+                              style: TextStyle(
+                                color: isDark ? Colors.grey[400] : Colors.grey,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.favorite),
+                        onPressed: () {
+                          context
+                              .read<FavoritesCubit>()
+                              .removeFavorite(country.cca2);
+                        },
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.favorite),
-                    onPressed: () {
-                      context.read<FavoritesCubit>().removeFavorite(country.cca2);
-                    },
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
+                ),
               ),
             );
           },
