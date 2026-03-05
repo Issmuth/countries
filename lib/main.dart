@@ -1,24 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:countries/api.dart';
+import 'package:countries/favorites_cubit.dart';
+import 'package:countries/favorites_storage.dart';
 import 'package:countries/theme.dart';
 import 'package:countries/home.dart';
 import 'package:countries/favorites.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  await Hive.openBox<dynamic>(FavoritesStorage.boxName);
+
+  final favoritesCubit = FavoritesCubit(
+    storage: FavoritesStorage(),
+    api: CountriesApi(),
+  );
+  await favoritesCubit.loadFavorites();
+
+  runApp(MyApp(favoritesCubit: favoritesCubit));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final FavoritesCubit favoritesCubit;
+
+  const MyApp({super.key, required this.favoritesCubit});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Countries',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      home: const MainScreen(),
+    return BlocProvider.value(
+      value: favoritesCubit,
+      child: MaterialApp(
+        title: 'Countries',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        home: const MainScreen(),
+      ),
     );
   }
 }

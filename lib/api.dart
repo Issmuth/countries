@@ -32,7 +32,7 @@ class CountriesApi {
   }
 
   Future<CountryDetails> getCountryByCode(String code) async {
-    final String url = '$_baseUrl/alpha/$code?fields=name,flags,population,capital,region,subregion,area,timezones';
+    final String url = '$_baseUrl/alpha/$code?fields=name,flags,population,capital,region,subregion,area,timezones,cca2';
     final response = await http.get(Uri.parse(url));
 
     if (response.statusCode == 200) {

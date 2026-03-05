@@ -27,6 +27,7 @@ class CountrySummary extends Equatable {
 }
 
 class CountryDetails extends Equatable {
+  final String cca2;
   final String name;
   final String flagUrl;
   final int population;
@@ -37,6 +38,7 @@ class CountryDetails extends Equatable {
   final List<String> timezones;
 
   const CountryDetails({
+    required this.cca2,
     required this.name,
     required this.flagUrl,
     required this.population,
@@ -49,6 +51,7 @@ class CountryDetails extends Equatable {
 
   factory CountryDetails.fromJson(Map<String, dynamic> json) {
     return CountryDetails(
+      cca2: json['cca2'] ?? '',
       name: json['name']['common'] ?? '',
       flagUrl: json['flags']['png'] ?? '',
       population: json['population'] ?? 0,
@@ -64,8 +67,39 @@ class CountryDetails extends Equatable {
     );
   }
 
+  factory CountryDetails.fromMap(Map<dynamic, dynamic> map) {
+    return CountryDetails(
+      cca2: map['cca2'] ?? '',
+      name: map['name'] ?? '',
+      flagUrl: map['flagUrl'] ?? '',
+      population: map['population'] ?? 0,
+      capital: map['capital'] != null ? List<String>.from(map['capital']) : [],
+      region: map['region'] ?? '',
+      subregion: map['subregion'] ?? '',
+      area: (map['area'] ?? 0).toDouble(),
+      timezones: map['timezones'] != null
+          ? List<String>.from(map['timezones'])
+          : [],
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'cca2': cca2,
+      'name': name,
+      'flagUrl': flagUrl,
+      'population': population,
+      'capital': capital,
+      'region': region,
+      'subregion': subregion,
+      'area': area,
+      'timezones': timezones,
+    };
+  }
+
   @override
   List<Object?> get props => [
+      cca2,
         name,
         flagUrl,
         population,
