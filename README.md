@@ -23,7 +23,7 @@ A cleanly architected Flutter application for exploring global countries, tracki
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/countries.git
+   git clone https://github.com/Issmuth/countries.git
    cd countries
    ```
 
